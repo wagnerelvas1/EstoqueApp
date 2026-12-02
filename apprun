@@ -1,0 +1,528 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+# ------------------------------------------------------------------------------
+# Cores e Formatacao (desabilitadas quando nao for TTY)
+# ------------------------------------------------------------------------------
+if [ -t 1 ] && [ "${NO_COLOR:-}" = "" ]; then
+    C_RESET=$'\033[0m'
+    C_BOLD=$'\033[1m'
+    C_CYAN=$'\033[36m'
+    C_GREEN=$'\033[32m'
+    C_YELLOW=$'\033[33m'
+    C_RED=$'\033[31m'
+    C_DIM=$'\033[2m'
+else
+    C_RESET=''
+    C_BOLD=''
+    C_CYAN=''
+    C_GREEN=''
+    C_YELLOW=''
+    C_RED=''
+    C_DIM=''
+fi
+
+# Exporta UID e GID do host para o container rodar com usuario nao-root
+if [ "${APPRUN_CONTAINER:-0}" != "1" ]; then
+    export WWWUSER="${WWWUSER:-$(id -u)}"
+    export WWWGROUP="${WWWGROUP:-$(id -g)}"
+fi
+
+# ------------------------------------------------------------------------------
+# Utilitarios
+# ------------------------------------------------------------------------------
+print_banner() {
+    if [ "${APPRUN_QUIET:-0}" = "1" ] || [ "${APPRUN_CONTAINER:-0}" = "1" ]; then
+        return 0
+    fi
+
+    printf '%s' "${C_CYAN}${C_BOLD}"
+    cat <<'EOF'
+    _    ____  ____  ____  _   _ _   _
+   / \  |  _ \|  _ \|  _ \| | | | \ | |
+  / _ \ | |_) | |_) | |_) | | | |  \| |
+ / ___ \|  __/|  __/|  _ <| |_| | |\  |
+/_/   \_\_|   |_|   |_| \_\\___/|_| \_|
+EOF
+    printf '%s\n\n' "${C_RESET}${C_DIM}Wrapper de gestao e execucao — Sistema de Controle de Estoque${C_RESET}"
+}
+
+info() {
+    printf '%s %s\n' "${C_CYAN}${C_BOLD}==>${C_RESET}" "$*"
+}
+
+success() {
+    printf '%s %s\n' "${C_GREEN}${C_BOLD}[OK]${C_RESET}" "$*"
+}
+
+warn() {
+    printf '%s %s\n' "${C_YELLOW}${C_BOLD}[AVISO]${C_RESET}" "$*"
+}
+
+error() {
+    printf '%s %s\n' "${C_RED}${C_BOLD}[ERRO]${C_RESET}" "$*" >&2
+}
+
+read_env_var() {
+    local key="$1"
+    local default_val="${2:-}"
+
+    if [ -f "$ROOT_DIR/.env" ]; then
+        local val
+        val="$(grep -E "^${key}=" "$ROOT_DIR/.env" | tail -n 1 | cut -d'=' -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" || true)"
+        if [ -n "$val" ]; then
+            echo "$val"
+            return 0
+        fi
+    fi
+
+    echo "$default_val"
+}
+
+is_app_running() {
+    docker compose ps --status running --services 2>/dev/null | grep -qx "app"
+}
+
+has_app_image() {
+    local img_id
+    img_id="$(docker compose images -q app 2>/dev/null || true)"
+    [ -n "$img_id" ]
+}
+
+exec_in_app() {
+    if [ "${APPRUN_CONTAINER:-0}" = "1" ]; then
+        "$@"
+        return $?
+    fi
+
+    local tty_args=()
+    if [ ! -t 0 ] || [ ! -t 1 ]; then
+        tty_args+=("-T")
+    fi
+
+    # Caso especial: servidor MCP precisa dos containers ativos e stdout 100% limpo
+    if [[ "$*" == *"boost:mcp"* ]]; then
+        if ! is_app_running; then
+            docker compose up -d >/dev/null 2>&1
+        fi
+        docker compose exec -T app "$@"
+        return $?
+    fi
+
+    if is_app_running; then
+        docker compose exec "${tty_args[@]}" app "$@"
+    else
+        if ! has_app_image; then
+            warn "Imagem do container ainda nao construida. Construindo imagem 'app'..." >&2
+            docker compose build app >&2
+        fi
+        docker compose run --rm "${tty_args[@]}" --no-deps app "$@"
+    fi
+}
+
+ensure_directories() {
+    mkdir -p \
+        storage/app/public \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/testing \
+        storage/framework/views \
+        storage/logs \
+        bootstrap/cache
+}
+
+wait_for_mysql() {
+    local retries=30
+    local count=0
+
+    info "Aguardando o banco de dados MySQL ficar saudavel..."
+    while [ "$count" -lt "$retries" ]; do
+        local container_id
+        container_id="$(docker compose ps -q mysql 2>/dev/null || true)"
+        if [ -n "$container_id" ]; then
+            local status
+            status="$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' "$container_id" 2>/dev/null || echo "starting")"
+            if [ "$status" = "healthy" ]; then
+                success "MySQL pronto para conexoes!"
+                return 0
+            fi
+        fi
+        count=$((count + 1))
+        sleep 2
+    done
+
+    error "Tempo esgotado aguardando o container MySQL ficar saudavel."
+    return 1
+}
+
+cleanup_vite_hot() {
+    rm -f "$ROOT_DIR/public/hot"
+}
+
+# ------------------------------------------------------------------------------
+# Comandos Principais
+# ------------------------------------------------------------------------------
+cmd_dev() {
+    print_banner
+
+    local force_build=0
+    local force_setup=0
+    local start_vite=0
+
+    for arg in "$@"; do
+        case "$arg" in
+            --build) force_build=1 ;;
+            --setup) force_setup=1 ;;
+            --vite) start_vite=1 ;;
+        esac
+    done
+
+    ensure_directories
+
+    # 1. Criacao automatica do .env na primeira execucao
+    local created_env=0
+    if [ ! -f "$ROOT_DIR/.env" ]; then
+        info "Arquivo .env nao encontrado. Criando a partir do .env.example..."
+        cp "$ROOT_DIR/.env.example" "$ROOT_DIR/.env"
+        created_env=1
+        success "Arquivo .env criado."
+    fi
+
+    # 2. Build (se primeira vez ou --build) e subida dos containers
+    if [ "$force_build" -eq 1 ] || ! has_app_image; then
+        info "Construindo e iniciando containers Docker (UID=${WWWUSER}, GID=${WWWGROUP})..."
+        docker compose up -d --build
+    else
+        info "Subindo containers Docker..."
+        docker compose up -d
+    fi
+
+    # 3. Dependencias PHP (Composer)
+    if [ "$force_setup" -eq 1 ] || [ ! -f "$ROOT_DIR/vendor/autoload.php" ]; then
+        info "Instalando dependencias PHP via Composer..."
+        docker compose exec app composer install --no-interaction --ansi
+        success "Dependencias do Composer instaladas."
+    fi
+
+    # 4. APP_KEY da aplicacao
+    local current_key
+    current_key="$(read_env_var "APP_KEY" "")"
+    if [ -z "$current_key" ]; then
+        info "Gerando chave de criptografia da aplicacao (APP_KEY)..."
+        docker compose exec app php artisan key:generate --ansi
+        success "APP_KEY gerada com sucesso."
+    fi
+
+    # 5. Banco de dados MySQL + Migrations
+    wait_for_mysql
+    info "Executando migrations pendentes no banco de dados..."
+    docker compose exec app php artisan migrate --force --ansi
+
+    if [ ! -L "$ROOT_DIR/public/storage" ] && [ ! -e "$ROOT_DIR/public/storage" ]; then
+        docker compose exec app php artisan storage:link --ansi >/dev/null 2>&1 || true
+    fi
+
+    # 6. Dependencias NodeJS e build inicial de assets/rotas Wayfinder
+    if [ "$force_setup" -eq 1 ] || [ ! -d "$ROOT_DIR/node_modules" ] || [ ! -d "$ROOT_DIR/node_modules/.bin" ]; then
+        info "Instalando dependencias Front-end via NPM..."
+        docker compose exec app npm install
+        success "Dependencias do NPM instaladas."
+    fi
+
+    if [ "$force_setup" -eq 1 ] || [ "$created_env" -eq 1 ] || [ ! -f "$ROOT_DIR/public/build/manifest.json" ] || [ ! -d "$ROOT_DIR/resources/js/wayfinder" ]; then
+        info "Compilando assets Front-end e gerando rotas tipadas (Wayfinder)..."
+        docker compose exec app npm run build
+        success "Assets compilados com sucesso."
+    fi
+
+    local app_port
+    local db_port
+    local vite_port
+    app_port="$(read_env_var "APP_PORT" "8080")"
+    db_port="$(read_env_var "DB_FORWARD_PORT" "3307")"
+    vite_port="$(read_env_var "VITE_PORT" "5173")"
+
+    echo ""
+    success "Ambiente pronto e em execucao!"
+    printf '  %s  http://localhost:%s\n' "${C_BOLD}Aplicacao Web:${C_RESET}" "${app_port}"
+    printf '  %s   127.0.0.1:%s\n' "${C_BOLD}MySQL (Host):${C_RESET}" "${db_port}"
+    printf '  %s       ./apprun vite (porta %s)\n' "${C_BOLD}Vite HMR:${C_RESET}" "${vite_port}"
+    printf '  %s      ./apprun check\n' "${C_BOLD}Qualidade:${C_RESET}"
+    echo ""
+
+    if [ "$start_vite" -eq 1 ]; then
+        cmd_vite
+    fi
+}
+
+cmd_stop() {
+    print_banner
+    info "Parando os containers do projeto..."
+    cleanup_vite_hot
+    docker compose stop
+    success "Containers parados."
+}
+
+cmd_down() {
+    print_banner
+    printf '%s Este comando ira parar e EXCLUIR todos os containers e volumes do projeto (incluindo os dados do MySQL)!\n' "${C_RED}${C_BOLD}ATENCAO:${C_RESET}"
+    printf 'Digite %s para prosseguir: ' "${C_BOLD}CONFIRMAR${C_RESET}"
+
+    local confirmacao=""
+    read -r confirmacao || true
+
+    if [ "$confirmacao" != "CONFIRMAR" ]; then
+        warn "Operacao cancelada. Nenhum container ou volume foi removido."
+        return 1
+    fi
+
+    cleanup_vite_hot
+    info "Removendo containers, redes e volumes do projeto..."
+    docker compose down -v --remove-orphans
+    success "Containers e volumes removidos com sucesso."
+}
+
+cmd_check() {
+    print_banner
+    info "Iniciando verificacao completa de qualidade do projeto..."
+    echo ""
+
+    info "[1/4] Verificando estilo de codigo PHP (Laravel Pint)..."
+    exec_in_app vendor/bin/pint --test
+    success "Laravel Pint aprovado."
+    echo ""
+
+    info "[2/4] Executando analise estatica (PHPStan Nivel 8)..."
+    exec_in_app vendor/bin/phpstan analyse --memory-limit=512M
+    success "PHPStan Nivel 8 aprovado."
+    echo ""
+
+    info "[3/4] Verificando tipagem TypeScript e lint Front-end..."
+    exec_in_app npm run types:check
+    exec_in_app npm run check
+    success "Front-end (TypeScript & Lint) aprovado."
+    echo ""
+
+    info "[4/4] Executando testes automatizados (Pest)..."
+    exec_in_app php artisan config:clear --ansi >/dev/null
+    exec_in_app php artisan test "$@"
+    success "Testes automatizados aprovados."
+    echo ""
+
+    success "Todas as verificacoes de qualidade passaram sem erros!"
+}
+
+cmd_vite() {
+    print_banner
+    info "Iniciando servidor de desenvolvimento Vite (HMR)..."
+    trap cleanup_vite_hot EXIT INT TERM
+    exec_in_app npm run dev -- "$@"
+}
+
+cmd_build() {
+    print_banner
+    if [ "${1:-}" = "--docker" ]; then
+        shift
+        info "Reconstruindo imagens Docker..."
+        docker compose build "$@"
+        success "Imagens Docker reconstruidas."
+    else
+        info "Compilando assets Front-end..."
+        exec_in_app npm run build -- "$@"
+        success "Build Front-end concluido."
+    fi
+}
+
+cmd_mysql() {
+    print_banner
+    local db_name
+    local db_user
+    local db_pass
+    db_name="$(read_env_var "DB_DATABASE" "estoque")"
+    db_user="$(read_env_var "DB_USERNAME" "estoque")"
+    db_pass="$(read_env_var "DB_PASSWORD" "secret")"
+
+    info "Conectando ao MySQL (database: ${db_name})..."
+    docker compose exec mysql mysql -u"${db_user}" -p"${db_pass}" "${db_name}" "$@"
+}
+
+help_item() {
+    local cmds="$1"
+    local args="$2"
+    local desc="$3"
+
+    local visible="${cmds}"
+    if [ -n "$args" ]; then
+        visible="${visible} ${args}"
+    fi
+
+    local pad_len=$((30 - ${#visible}))
+    if [ "$pad_len" -lt 2 ]; then
+        pad_len=2
+    fi
+
+    local spaces=""
+    printf -v spaces '%*s' "$pad_len" ''
+
+    local colored_cmds=""
+    if [[ "$cmds" == *" | "* ]]; then
+        local left="${cmds%% | *}"
+        local right="${cmds#* | }"
+        colored_cmds="${C_CYAN}${C_BOLD}${left}${C_RESET} ${C_DIM}|${C_RESET} ${C_CYAN}${C_BOLD}${right}${C_RESET}"
+    else
+        colored_cmds="${C_CYAN}${C_BOLD}${cmds}${C_RESET}"
+    fi
+
+    local colored_args=""
+    if [ -n "$args" ]; then
+        colored_args=" ${C_DIM}${args}${C_RESET}"
+    fi
+
+    printf '  %s%s%s%s\n' "$colored_cmds" "$colored_args" "$spaces" "$desc"
+}
+
+cmd_help() {
+    print_banner
+
+    printf '%s\n' "${C_BOLD}Uso:${C_RESET}"
+    printf '  ./apprun <comando> [argumentos]\n\n'
+
+    printf '%s\n' "${C_BOLD}Ciclo de Vida dos Containers:${C_RESET}"
+    help_item "dev" "[--build|--setup|--vite]" "Sobe os containers e prepara todo o ambiente automaticamente"
+    help_item "stop" "" "Para os containers em execucao sem remover dados"
+    help_item "down" "" "Para e EXCLUI containers e volumes (requer digitar CONFIRMAR)"
+    help_item "restart" "[servico]" "Reinicia os containers do projeto"
+    help_item "status | ps" "" "Exibe o status atual dos containers"
+    help_item "logs" "[servico]" "Acompanha os logs dos containers em tempo real"
+    echo ""
+
+    printf '%s\n' "${C_BOLD}Qualidade e Testes:${C_RESET}"
+    help_item "check" "" "Executa Pint, PHPStan (nivel 8), TypeScript/Lint e Testes Pest"
+    help_item "pint | lint" "[args]" "Formata os arquivos PHP automaticamente com Laravel Pint"
+    help_item "phpstan" "[args]" "Executa analise estatica PHPStan (nivel 8)"
+    help_item "test | pest" "[args]" "Executa a suite de testes automatizados com Pest"
+    echo ""
+
+    printf '%s\n' "${C_BOLD}Ferramentas de Desenvolvimento:${C_RESET}"
+    help_item "artisan" "<cmd>" "Executa 'php artisan' dentro do container da aplicacao"
+    help_item "composer" "<cmd>" "Executa 'composer' dentro do container da aplicacao"
+    help_item "npm" "<cmd>" "Executa 'npm' dentro do container da aplicacao"
+    help_item "npx" "<cmd>" "Executa 'npx' dentro do container da aplicacao"
+    help_item "php" "<args>" "Executa 'php' dentro do container da aplicacao"
+    help_item "bin" "<binario> [args]" "Executa um binario de 'vendor/bin/<binario>'"
+    help_item "vite" "" "Inicia o servidor Vite com Hot Module Replacement (HMR)"
+    help_item "build" "[--docker]" "Compila assets Front-end (ou reconstrui imagens com --docker)"
+    help_item "wayfinder" "" "Regenera rotas e actions tipadas do Laravel Wayfinder"
+    help_item "migrate" "[args]" "Executa 'php artisan migrate'"
+    help_item "fresh" "" "Recria o banco do zero com seeds ('migrate:fresh --seed')"
+    help_item "tinker" "" "Abre o REPL interativo Laravel Tinker"
+    help_item "mysql | db" "" "Abre o cliente MySQL conectado ao banco da aplicacao"
+    help_item "shell | bash" "" "Abre um terminal Bash interativo no container (usuario nao-root)"
+    help_item "help" "" "Exibe esta mensagem de ajuda"
+}
+
+# ------------------------------------------------------------------------------
+# Roteamento de Comandos
+# ------------------------------------------------------------------------------
+COMMAND="${1:-help}"
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+case "$COMMAND" in
+    dev|up)
+        cmd_dev "$@"
+        ;;
+    stop)
+        cmd_stop "$@"
+        ;;
+    down)
+        cmd_down "$@"
+        ;;
+    check)
+        cmd_check "$@"
+        ;;
+    artisan|art)
+        exec_in_app php artisan "$@"
+        ;;
+    composer)
+        exec_in_app composer "$@"
+        ;;
+    npm)
+        exec_in_app npm "$@"
+        ;;
+    npx)
+        exec_in_app npx "$@"
+        ;;
+    php)
+        exec_in_app php "$@"
+        ;;
+    bin)
+        if [ "$#" -eq 0 ]; then
+            error "Informe o binario em vendor/bin (ex: ./apprun bin pint)."
+            exit 1
+        fi
+        BIN_NAME="$1"
+        shift
+        exec_in_app "vendor/bin/${BIN_NAME}" "$@"
+        ;;
+    pint|lint)
+        exec_in_app vendor/bin/pint "$@"
+        ;;
+    phpstan)
+        exec_in_app vendor/bin/phpstan analyse --memory-limit=512M "$@"
+        ;;
+    test|pest)
+        exec_in_app php artisan test "$@"
+        ;;
+    vite)
+        cmd_vite "$@"
+        ;;
+    build)
+        cmd_build "$@"
+        ;;
+    wayfinder)
+        exec_in_app php artisan wayfinder:generate --with-form "$@"
+        ;;
+    migrate)
+        exec_in_app php artisan migrate "$@"
+        ;;
+    fresh)
+        print_banner
+        exec_in_app php artisan migrate:fresh --seed "$@"
+        ;;
+    tinker)
+        exec_in_app php artisan tinker "$@"
+        ;;
+    mysql|db)
+        cmd_mysql "$@"
+        ;;
+    shell|bash|sh)
+        print_banner
+        exec_in_app /bin/bash "$@"
+        ;;
+    logs)
+        docker compose logs -f "$@"
+        ;;
+    status|ps)
+        print_banner
+        docker compose ps "$@"
+        ;;
+    restart)
+        print_banner
+        docker compose restart "$@"
+        success "Containers reiniciados."
+        ;;
+    help|--help|-h)
+        cmd_help
+        ;;
+    *)
+        error "Comando desconhecido: '${COMMAND}'"
+        echo ""
+        cmd_help
+        exit 1
+        ;;
+esac
