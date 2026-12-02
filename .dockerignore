@@ -4,6 +4,7 @@
 .claude
 .ai
 .docs
+.plan
 node_modules
 vendor
 public/build
