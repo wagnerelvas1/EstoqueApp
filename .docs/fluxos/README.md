@@ -4,9 +4,10 @@ Este diretório descreve o passo a passo lógico de cada funcionalidade implemen
 
 ## Fluxos Ativos
 
-| Fluxo                              | Arquivo                                                | Resumo                                                                                                                           |
-| ---------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Inicialização e Saúde da Aplicação | [inicializacao-e-saude.md](./inicializacao-e-saude.md) | Renderização da página inicial via Inertia/React (`GET /`) com compartilhamento de sessão e endpoint de healthcheck (`GET /up`). |
+| Fluxo                                       | Arquivo                                                                      | Resumo                                                                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicialização e Saúde da Aplicação          | [inicializacao-e-saude.md](./inicializacao-e-saude.md)                       | Renderização da página inicial via Inertia/React (`GET /`) com compartilhamento de sessão e endpoint de healthcheck (`GET /up`).                                    |
+| Estrutura Base do Banco de Dados de Estoque | [estrutura-banco-de-dados-estoque.md](./estrutura-banco-de-dados-estoque.md) | Modelagem relacional inicial das tabelas `categorias`, `unidades_medida`, `fornecedores`, `locais_estoque`, `produtos`, `saldos_estoque` e `movimentacoes_estoque`. |
 
 ---
 

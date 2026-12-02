@@ -35,6 +35,27 @@ O sistema deve permanecer **genérico, configurável e desacoplado de nichos esp
 - **Descrição:** Regras de negócio complexas (cálculos de saldo/custo, validações cruzadas de domínio, bloqueios de estoque negativo conforme configuração, transições de status) nunca devem residir em `Controllers` ou `Models`.
 - **Impacto Técnico:** Toda regra de negócio complexa é implementada obrigatoriamente em `app/Services/`, coberta por testes automatizados no Pest.
 
+### RN-006 — Unicidade de Posição de Saldo por Produto e Local
+
+- **Módulo:** Saldos de Estoque / Locais de Estoque
+- **Descrição:** Cada produto possui no máximo um registro consolidado de saldo (`saldos_estoque`) para cada local de armazenamento (`locais_estoque`), separando a `quantidade` física total da `quantidade_reservada` (ex.: reservas em ordens de serviço ou pedidos).
+- **Exceções / Condições:** Um mesmo produto pode manter saldos independentes em quantos locais ativos existirem na empresa, respeitando a parametrização individual de `permite_saldo_negativo` e `estoque_minimo` de cada local.
+- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md)
+
+### RN-007 — Proteção Referencial do Histórico e Entidades Estruturais
+
+- **Módulo:** Catálogo / Saldos / Movimentações de Estoque
+- **Descrição:** Entidades estruturais e de auditoria (`unidades_medida`, `produtos`, `locais_estoque`, `users` responsáveis e `movimentacoes_estoque` de origem em estornos ou transferências) bloqueiam exclusão física (`RESTRICT`) sempre que possuírem vínculos ativos ou históricos.
+- **Exceções / Condições:** Classificações opcionais (`categorias` e `fornecedores`) aplicam desassociação segura (`SET NULL`) em caso de exclusão física, preservando produtos e movimentações existentes; `produtos` e `fornecedores` contam ainda com exclusão lógica (`deleted_at`) e flag `ativo`.
+- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md)
+
+### RN-008 — Precisão Decimal e Fracionamento por Unidade de Medida
+
+- **Módulo:** Unidades de Medida / Produtos / Movimentações
+- **Descrição:** Quantidades de saldo, reservas, limites de estoque e custos unitários utilizam precisão `DECIMAL(15,4)`, enquanto `unidades_medida` define se o item aceita frações (`permite_fracionamento` e `casas_decimais`).
+- **Exceções / Condições:** O campo `preco_venda` em `produtos` é opcional (`NULL`) para contemplar insumos internos, materiais de consumo ou componentes exclusivos de garantia que não possuem venda avulsa.
+- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md)
+
 ---
 
 ## Como Documentar Novas Regras de Negócio

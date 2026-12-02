@@ -33,13 +33,14 @@ Para validar toda a qualidade do projeto:
 
 ## Índice da Documentação
 
-| Documento                                                            | Conteúdo                                                                                                                           |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [arquitetura-e-qualidade.md](./arquitetura-e-qualidade.md)           | Camadas da aplicação (`Controllers`, `Requests`, `Services`, `Repositories`, `Models`), fluxo de dados e ferramentas de qualidade. |
-| [ambiente-e-apprun.md](./ambiente-e-apprun.md)                       | Estrutura Docker (`app`, `nginx`, `mysql`), integração MCP `laravel-boost` e referência completa do wrapper `./apprun`.            |
-| [regras-de-negocio.md](./regras-de-negocio.md)                       | Princípios de domínio e catálogo das regras de negócio vigentes do sistema de estoque.                                             |
-| [fluxos/README.md](./fluxos/README.md)                               | Índice de todos os fluxos lógicos das funcionalidades e template padrão para novos fluxos.                                         |
-| [fluxos/inicializacao-e-saude.md](./fluxos/inicializacao-e-saude.md) | Fluxo lógico da tela inicial (Inertia + React) e do endpoint de verificação de saúde (`/up`).                                      |
+| Documento                                                                                  | Conteúdo                                                                                                                           |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [arquitetura-e-qualidade.md](./arquitetura-e-qualidade.md)                                 | Camadas da aplicação (`Controllers`, `Requests`, `Services`, `Repositories`, `Models`), fluxo de dados e ferramentas de qualidade. |
+| [ambiente-e-apprun.md](./ambiente-e-apprun.md)                                             | Estrutura Docker (`app`, `nginx`, `mysql`), integração MCP `laravel-boost` e referência completa do wrapper `./apprun`.            |
+| [regras-de-negocio.md](./regras-de-negocio.md)                                             | Princípios de domínio e catálogo das regras de negócio vigentes do sistema de estoque.                                             |
+| [fluxos/README.md](./fluxos/README.md)                                                     | Índice de todos os fluxos lógicos das funcionalidades e template padrão para novos fluxos.                                         |
+| [fluxos/inicializacao-e-saude.md](./fluxos/inicializacao-e-saude.md)                       | Fluxo lógico da tela inicial (Inertia + React) e do endpoint de verificação de saúde (`/up`).                                      |
+| [fluxos/estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md) | Modelagem relacional, integridade referencial e índices das migrations iniciais do estoque.                                        |
 
 ## Diretriz de Manutenção Contínua
 
