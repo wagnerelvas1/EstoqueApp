@@ -6,8 +6,9 @@ Este diretório descreve o passo a passo lógico de cada funcionalidade implemen
 
 | Fluxo                                       | Arquivo                                                                      | Resumo                                                                                                                                                              |
 | ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicialização e Saúde da Aplicação          | [inicializacao-e-saude.md](./inicializacao-e-saude.md)                       | Renderização da página inicial via Inertia/React (`GET /`) com compartilhamento de sessão e endpoint de healthcheck (`GET /up`).                                    |
+| Inicialização e Saúde da Aplicação          | [inicializacao-e-saude.md](./inicializacao-e-saude.md)                       | Renderização da visão geral do **EstoqueApp** via Inertia/React (`GET /`) com compartilhamento de tema/sessão e endpoint de healthcheck (`GET /up`).                |
 | Estrutura Base do Banco de Dados de Estoque | [estrutura-banco-de-dados-estoque.md](./estrutura-banco-de-dados-estoque.md) | Modelagem relacional inicial das tabelas `categorias`, `unidades_medida`, `fornecedores`, `locais_estoque`, `produtos`, `saldos_estoque` e `movimentacoes_estoque`. |
+| Identidade Visual e Alternância de Tema     | [identidade-visual-e-tema.md](./identidade-visual-e-tema.md)                 | Sistema visual minimalista **Liquid Glass** do **EstoqueApp** e configuração persistente entre Tema Claro (`light`) e Tema Escuro (`dark`) em `/configuracoes`.     |
 
 ---
 

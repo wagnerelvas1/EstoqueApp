@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { ThemeMode } from '@/types/theme';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -10,8 +11,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            appearance: ThemeMode;
             auth: Auth;
-            sidebarOpen: boolean;
             [key: string]: unknown;
         };
     }

@@ -3,9 +3,114 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+        ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+:root {
+    color-scheme: light;
+    --lg-canvas: #f2f5fb;
+    --lg-ink: #0f172a;
+    --lg-ink-muted: #526077;
+    --lg-orb-primary: rgba(56, 189, 248, 0.18);
+    --lg-orb-secondary: rgba(99, 102, 241, 0.11);
+    --lg-orb-tertiary: rgba(16, 185, 129, 0.08);
+    --lg-surface: rgba(255, 255, 255, 0.64);
+    --lg-surface-elevated: rgba(255, 255, 255, 0.8);
+    --lg-surface-subtle: rgba(255, 255, 255, 0.45);
+    --lg-border-outer: rgba(15, 23, 42, 0.07);
+    --lg-specular: rgba(255, 255, 255, 0.88);
+    --lg-shadow:
+        0 14px 38px -12px rgba(15, 23, 42, 0.08),
+        0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    --lg-nav-shadow:
+        0 18px 42px -14px rgba(15, 23, 42, 0.1),
+        0 2px 10px -2px rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+    color-scheme: dark;
+    --lg-canvas: #060a12;
+    --lg-ink: #f1f5f9;
+    --lg-ink-muted: #94a3b8;
+    --lg-orb-primary: rgba(14, 165, 233, 0.16);
+    --lg-orb-secondary: rgba(59, 130, 246, 0.12);
+    --lg-orb-tertiary: rgba(20, 184, 166, 0.08);
+    --lg-surface: rgba(17, 25, 40, 0.6);
+    --lg-surface-elevated: rgba(24, 35, 56, 0.74);
+    --lg-surface-subtle: rgba(255, 255, 255, 0.045);
+    --lg-border-outer: rgba(255, 255, 255, 0.09);
+    --lg-specular: rgba(255, 255, 255, 0.16);
+    --lg-shadow:
+        0 20px 48px -14px rgba(0, 0, 0, 0.64),
+        0 4px 12px -2px rgba(0, 0, 0, 0.36);
+    --lg-nav-shadow:
+        0 22px 52px -14px rgba(0, 0, 0, 0.72),
+        0 4px 14px -2px rgba(0, 0, 0, 0.42);
+}
+
+@layer base {
+    html,
+    body {
+        background-color: var(--lg-canvas);
+        color: var(--lg-ink);
+    }
+}
+
+@layer components {
+    .liquid-canvas {
+        background-color: var(--lg-canvas);
+        background-image:
+            radial-gradient(
+                56rem 40rem at 8% -6%,
+                var(--lg-orb-primary),
+                transparent 68%
+            ),
+            radial-gradient(
+                48rem 36rem at 94% 6%,
+                var(--lg-orb-secondary),
+                transparent 66%
+            ),
+            radial-gradient(
+                44rem 34rem at 52% 104%,
+                var(--lg-orb-tertiary),
+                transparent 70%
+            );
+        transition:
+            background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-nav {
+        background-color: var(--lg-surface-elevated);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+        border: 1px solid var(--lg-border-outer);
+        box-shadow:
+            inset 0 1px 0 0 var(--lg-specular),
+            var(--lg-nav-shadow);
+    }
+
+    .glass-panel {
+        background-color: var(--lg-surface);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid var(--lg-border-outer);
+        box-shadow:
+            inset 0 1px 0 0 var(--lg-specular),
+            var(--lg-shadow);
+    }
+
+    .glass-subtle {
+        background-color: var(--lg-surface-subtle);
+        backdrop-filter: blur(16px) saturate(160%);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        border: 1px solid var(--lg-border-outer);
+        box-shadow: inset 0 1px 0 0 var(--lg-specular);
+    }
 }
