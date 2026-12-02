@@ -1,6 +1,6 @@
-# Documentação do Projeto — Controle de Estoque
+# Documentação do Projeto — EstoqueApp
 
-Bem-vindo à documentação oficial do sistema de **Controle de Estoque**. Este diretório (`.docs/`) concentra tanto as **regras de negócio** quanto a **descrição do fluxo lógico** de cada funcionalidade do sistema, além dos padrões arquiteturais e operacionais.
+Bem-vindo à documentação oficial do **EstoqueApp** (Sistema de Controle de Estoque). Este diretório (`.docs/`) concentra tanto as **regras de negócio** quanto a **descrição do fluxo lógico** de cada funcionalidade do sistema, além dos padrões arquiteturais e operacionais.
 
 ## Propósito do Produto
 
@@ -41,6 +41,7 @@ Para validar toda a qualidade do projeto:
 | [fluxos/README.md](./fluxos/README.md)                                                     | Índice de todos os fluxos lógicos das funcionalidades e template padrão para novos fluxos.                                         |
 | [fluxos/inicializacao-e-saude.md](./fluxos/inicializacao-e-saude.md)                       | Fluxo lógico da tela inicial (Inertia + React) e do endpoint de verificação de saúde (`/up`).                                      |
 | [fluxos/estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md) | Modelagem relacional, integridade referencial e índices das migrations iniciais do estoque.                                        |
+| [fluxos/identidade-visual-e-tema.md](./fluxos/identidade-visual-e-tema.md)                 | Identidade visual **Liquid Glass** do **EstoqueApp** e alternância entre tema claro e escuro nas configurações.                    |
 
 ## Diretriz de Manutenção Contínua
 

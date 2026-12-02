@@ -56,6 +56,13 @@ O sistema deve permanecer **genérico, configurável e desacoplado de nichos esp
 - **Exceções / Condições:** O campo `preco_venda` em `produtos` é opcional (`NULL`) para contemplar insumos internos, materiais de consumo ou componentes exclusivos de garantia que não possuem venda avulsa.
 - **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md)
 
+### RN-009 — Identidade Visual EstoqueApp (Liquid Glass) e Preferência de Tema
+
+- **Módulo:** Plataforma / Configurações de Aparência
+- **Descrição:** A aplicação adota oficialmente o nome **EstoqueApp** e a linguagem visual minimalista **Liquid Glass** (camadas translúcidas com desfoque óptico, bordas especulares sutis e números tabulares para saldos e métricas), permitindo ao usuário alternar nas configurações entre **Tema Claro (`light`)** e **Tema Escuro (`dark`)**.
+- **Exceções / Condições:** Na ausência de preferência prévia ou diante de valor inválido no cookie `estoque_appearance`, o sistema assume de forma segura o tema claro (`light`) como padrão sem comprometer a renderização inicial.
+- **Fluxos Relacionados:** [identidade-visual-e-tema.md](./fluxos/identidade-visual-e-tema.md), [inicializacao-e-saude.md](./fluxos/inicializacao-e-saude.md)
+
 ---
 
 ## Como Documentar Novas Regras de Negócio

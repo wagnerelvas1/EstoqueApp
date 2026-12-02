@@ -2,11 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AppearanceService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly AppearanceService $appearanceService,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -35,9 +40,15 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $rawCookie = $request->cookie(AppearanceService::COOKIE_NAME);
+        $appearance = $this->appearanceService->resolveTheme(
+            is_string($rawCookie) ? $rawCookie : null,
+        );
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'appearance' => $appearance,
             'auth' => [
                 'user' => $request->user(),
             ],
