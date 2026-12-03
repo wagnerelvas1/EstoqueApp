@@ -8,7 +8,8 @@ Este diretório descreve o passo a passo lógico de cada funcionalidade implemen
 | ------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Inicialização e Saúde da Aplicação          | [inicializacao-e-saude.md](./inicializacao-e-saude.md)                       | Renderização da visão geral do **EstoqueApp** via Inertia/React (`GET /`) com compartilhamento de tema/sessão e endpoint de healthcheck (`GET /up`).                |
 | Estrutura Base do Banco de Dados de Estoque | [estrutura-banco-de-dados-estoque.md](./estrutura-banco-de-dados-estoque.md) | Modelagem relacional inicial das tabelas `categorias`, `unidades_medida`, `fornecedores`, `locais_estoque`, `produtos`, `saldos_estoque` e `movimentacoes_estoque`. |
-| Identidade Visual e Alternância de Tema     | [identidade-visual-e-tema.md](./identidade-visual-e-tema.md)                 | Sistema visual minimalista **Liquid Glass** do **EstoqueApp** e configuração persistente entre Tema Claro (`light`) e Tema Escuro (`dark`) em `/configuracoes`.     |
+| Identidade Visual e Alternância de Tema     | [identidade-visual-e-tema.md](./identidade-visual-e-tema.md)                 | Sistema visual minimalista **Liquid Glass** do **EstoqueApp**, kit de componentes reutilizáveis e alternância entre Tema Claro (`light`) e Tema Escuro (`dark`).    |
+| Autenticação e Controle de Acesso           | [autenticacao-e-controle-acesso.md](./autenticacao-e-controle-acesso.md)     | Login com rate limit, encerramento de sessão para inativos, atualização de perfil/senha em `/configuracoes` e gestão administrativa de operadores em `/usuarios`.   |
 
 ---
 

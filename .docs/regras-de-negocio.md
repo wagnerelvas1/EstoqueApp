@@ -63,6 +63,20 @@ O sistema deve permanecer **genérico, configurável e desacoplado de nichos esp
 - **Exceções / Condições:** Na ausência de preferência prévia ou diante de valor inválido no cookie `estoque_appearance`, o sistema assume de forma segura o tema claro (`light`) como padrão sem comprometer a renderização inicial.
 - **Fluxos Relacionados:** [identidade-visual-e-tema.md](./fluxos/identidade-visual-e-tema.md), [inicializacao-e-saude.md](./fluxos/inicializacao-e-saude.md)
 
+### RN-010 — Perfis de Acesso Operacional e Proteção contra Força Bruta
+
+- **Módulo:** Autenticação / Usuários e Permissões
+- **Descrição:** Todo operador possui um perfil explícito em `users.perfil` (`App\Enums\PerfilUsuario`: `admin`, `gestor` ou `operador`, assumindo `operador` como padrão), determinando o escopo de ações permitidas na plataforma, enquanto o endpoint de login limita tentativas malsucedidas a no máximo 5 por minuto por combinação de e-mail e endereço IP.
+- **Exceções / Condições:** A gestão administrativa de contas e permissões (`/usuarios`) é restrita exclusivamente ao perfil `Admin` (`UserPolicy`), enquanto qualquer usuário autenticado ativo pode atualizar o próprio nome, e-mail e senha em `/configuracoes`.
+- **Fluxos Relacionados:** [autenticacao-e-controle-acesso.md](./fluxos/autenticacao-e-controle-acesso.md)
+
+### RN-011 — Bloqueio Imediato de Contas Inativas e Salvaguardas de Autogestão
+
+- **Módulo:** Autenticação / Usuários e Permissões
+- **Descrição:** Contas com `users.ativo = false` são impedidas de iniciar novas sessões no login e têm eventuais sessões abertas encerradas e invalidadas automaticamente na requisição seguinte (`EnsureActiveUser`), preservando integralmente os vínculos de auditoria pretéritos.
+- **Exceções / Condições:** Para evitar perda acidental de governança do ambiente, um administrador autenticado não pode inativar a própria conta, remover o próprio perfil `Admin` nem excluir o próprio cadastro; além disso, usuários com registros em `movimentacoes_estoque` têm exclusão física bloqueada (`RN-007`), devendo ser apenas inativados.
+- **Fluxos Relacionados:** [autenticacao-e-controle-acesso.md](./fluxos/autenticacao-e-controle-acesso.md), [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md)
+
 ---
 
 ## Como Documentar Novas Regras de Negócio
