@@ -61,8 +61,8 @@ Entregar os três cadastros estruturais independentes que parametrizam o comport
 
 ## 4. Checklist de Qualidade, Testes e Documentação
 
-- [ ] Testes Pest para Unidades de Medida (validação de casas decimais x fracionamento, unicidade de sigla, bloqueio de exclusão com produto vinculado);
-- [ ] Testes Pest para Categorias (hierarquia pai/filho, geração de slug, bloqueio de ciclo hierárquico, desassociação `SET NULL`);
-- [ ] Testes Pest para Locais de Estoque (transição atômica de local padrão único, bloqueio de inativação do local padrão e restrição de exclusão com saldo/movimentação);
-- [ ] Registro das novas regras e criação dos fluxos em `.docs/fluxos/unidades-medida.md`, `.docs/fluxos/categorias.md` e `.docs/fluxos/locais-estoque.md`;
-- [ ] Aprovação integral em `./apprun check`.
+- [x] Testes Pest para Unidades de Medida (validação de casas decimais x fracionamento, unicidade de sigla, bloqueio de exclusão com produto vinculado);
+- [x] Testes Pest para Categorias (hierarquia pai/filho, geração de slug, bloqueio de ciclo hierárquico, desassociação `SET NULL`);
+- [x] Testes Pest para Locais de Estoque (transição atômica de local padrão único, bloqueio de inativação do local padrão e restrição de exclusão com saldo/movimentação);
+- [x] Registro das novas regras e criação dos fluxos em `.docs/fluxos/unidades-medida.md`, `.docs/fluxos/categorias.md` e `.docs/fluxos/locais-estoque.md`;
+- [x] Aprovação integral em `./apprun check`.
