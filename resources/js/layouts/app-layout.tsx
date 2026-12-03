@@ -8,22 +8,26 @@ import {
     ArrowsRightLeftIcon,
     BuildingStoreIcon,
     CubeIcon,
+    FolderTreeIcon,
     LayersIcon,
     LogInIcon,
     LogOutIcon,
     MapPinIcon,
     MenuIcon,
     MoonIcon,
+    ScaleIcon,
     SlidersIcon,
     SunIcon,
-    TagIcon,
     UsersIcon,
     XIcon,
 } from '@/components/icons';
 import { useAppearance } from '@/lib/appearance';
 import { cn } from '@/lib/utils';
 import { home, login, logout } from '@/routes';
+import { index as categoriasIndex } from '@/routes/categorias';
+import { index as locaisEstoqueIndex } from '@/routes/locais-estoque';
 import { edit as settingsEdit } from '@/routes/settings';
+import { index as unidadesMedidaIndex } from '@/routes/unidades-medida';
 import { index as usersIndex } from '@/routes/users';
 
 export type AppNavKey =
@@ -60,29 +64,42 @@ type StockModuleNavItem = {
 
 const stockModuleItems: ReadonlyArray<StockModuleNavItem> = [
     {
+        key: 'categories',
+        label: 'Categorias',
+        icon: <FolderTreeIcon className="h-4 w-4" />,
+        href: categoriasIndex.url(),
+    },
+    {
+        key: 'units',
+        label: 'Unidades de Medida',
+        icon: <ScaleIcon className="h-4 w-4" />,
+        href: unidadesMedidaIndex.url(),
+    },
+    {
+        key: 'locations',
+        label: 'Locais de Estoque',
+        icon: <MapPinIcon className="h-4 w-4" />,
+        href: locaisEstoqueIndex.url(),
+    },
+    {
         key: 'products',
         label: 'Catálogo de Produtos',
         icon: <CubeIcon className="h-4 w-4" />,
     },
     {
-        key: 'categories',
-        label: 'Categorias & Unidades',
-        icon: <TagIcon className="h-4 w-4" />,
+        key: 'suppliers',
+        label: 'Fornecedores',
+        icon: <BuildingStoreIcon className="h-4 w-4" />,
     },
     {
         key: 'balances',
-        label: 'Saldos & Locais',
-        icon: <MapPinIcon className="h-4 w-4" />,
+        label: 'Posição de Saldos',
+        icon: <LayersIcon className="h-4 w-4" />,
     },
     {
         key: 'movements',
         label: 'Movimentações',
         icon: <ArrowsRightLeftIcon className="h-4 w-4" />,
-    },
-    {
-        key: 'suppliers',
-        label: 'Fornecedores',
-        icon: <BuildingStoreIcon className="h-4 w-4" />,
     },
 ];
 
