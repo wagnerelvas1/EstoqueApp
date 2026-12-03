@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\AppearanceSettingsController;
 use App\Http\Controllers\AuthenticatedSessionController;
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\LocalEstoqueController;
 use App\Http\Controllers\ProfileSettingsController;
+use App\Http\Controllers\UnidadeMedidaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,4 +46,40 @@ Route::middleware('auth')->group(function (): void {
 
     Route::delete('/usuarios/{usuario}', [UserController::class, 'destroy'])
         ->name('users.destroy');
+
+    Route::get('/unidades-medida', [UnidadeMedidaController::class, 'index'])
+        ->name('unidades-medida.index');
+
+    Route::post('/unidades-medida', [UnidadeMedidaController::class, 'store'])
+        ->name('unidades-medida.store');
+
+    Route::patch('/unidades-medida/{unidadeMedida}', [UnidadeMedidaController::class, 'update'])
+        ->name('unidades-medida.update');
+
+    Route::delete('/unidades-medida/{unidadeMedida}', [UnidadeMedidaController::class, 'destroy'])
+        ->name('unidades-medida.destroy');
+
+    Route::get('/categorias', [CategoriaController::class, 'index'])
+        ->name('categorias.index');
+
+    Route::post('/categorias', [CategoriaController::class, 'store'])
+        ->name('categorias.store');
+
+    Route::patch('/categorias/{categoria}', [CategoriaController::class, 'update'])
+        ->name('categorias.update');
+
+    Route::delete('/categorias/{categoria}', [CategoriaController::class, 'destroy'])
+        ->name('categorias.destroy');
+
+    Route::get('/locais-estoque', [LocalEstoqueController::class, 'index'])
+        ->name('locais-estoque.index');
+
+    Route::post('/locais-estoque', [LocalEstoqueController::class, 'store'])
+        ->name('locais-estoque.store');
+
+    Route::patch('/locais-estoque/{localEstoque}', [LocalEstoqueController::class, 'update'])
+        ->name('locais-estoque.update');
+
+    Route::delete('/locais-estoque/{localEstoque}', [LocalEstoqueController::class, 'destroy'])
+        ->name('locais-estoque.destroy');
 });

@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Categoria;
+use App\Models\LocalEstoque;
+use App\Models\UnidadeMedida;
 use App\Models\User;
+use App\Policies\CategoriaPolicy;
+use App\Policies\LocalEstoquePolicy;
+use App\Policies\UnidadeMedidaPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -27,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(UnidadeMedida::class, UnidadeMedidaPolicy::class);
+        Gate::policy(Categoria::class, CategoriaPolicy::class);
+        Gate::policy(LocalEstoque::class, LocalEstoquePolicy::class);
 
         $this->configureDefaults();
     }

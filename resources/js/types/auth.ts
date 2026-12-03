@@ -24,6 +24,7 @@ export type User = {
 
 export type AuthPermissions = {
     manageUsers: boolean;
+    manageCadastros?: boolean;
 };
 
 export type Auth = {

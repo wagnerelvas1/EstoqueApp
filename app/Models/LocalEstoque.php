@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $ativo
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
+ * @property-read int|null $saldos_count
+ * @property-read int|null $movimentacoes_count
  * @property-read Collection<int, SaldoEstoque> $saldos
  * @property-read Collection<int, MovimentacaoEstoque> $movimentacoes
  */

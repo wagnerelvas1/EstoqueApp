@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $ativo
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
+ * @property-read int|null $produtos_count
  * @property-read Collection<int, Produto> $produtos
  */
 #[Fillable(['nome', 'sigla', 'permite_fracionamento', 'casas_decimais', 'ativo'])]

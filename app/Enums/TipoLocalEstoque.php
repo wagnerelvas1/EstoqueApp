@@ -23,8 +23,20 @@ enum TipoLocalEstoque: string
         };
     }
 
+    public function badgeTone(): string
+    {
+        return match ($this) {
+            self::Deposito => 'accent',
+            self::Loja => 'success',
+            self::Assistencia => 'warning',
+            self::Almoxarifado => 'neutral',
+            self::Vitrine => 'accent',
+            self::Terceiros => 'warning',
+        };
+    }
+
     /**
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, badge_tone: string}>
      */
     public static function options(): array
     {
@@ -32,6 +44,7 @@ enum TipoLocalEstoque: string
             static fn (self $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
+                'badge_tone' => $case->badgeTone(),
             ],
             self::cases(),
         );

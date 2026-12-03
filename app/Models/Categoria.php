@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $ativo
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
+ * @property-read int|null $subcategorias_count
+ * @property-read int|null $produtos_count
  * @property-read Categoria|null $categoriaPai
  * @property-read Collection<int, Categoria> $subcategorias
  * @property-read Collection<int, Produto> $produtos

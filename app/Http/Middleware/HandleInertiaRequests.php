@@ -67,6 +67,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'can' => [
                     'manageUsers' => $user instanceof User && $user->can('viewAny', User::class),
+                    'manageCadastros' => $user instanceof User && ($user->isAdmin() || $user->isGestor()),
                 ],
             ],
             'flash' => [
