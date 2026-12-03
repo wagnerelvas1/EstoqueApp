@@ -15,9 +15,10 @@ Estabelecer a identidade visual oficial da aplicação **EstoqueApp** com estét
 - **Páginas e Componentes React:**
     - `resources/css/app.css` (tokens ópticos Liquid Glass e variante `@custom-variant dark`)
     - `resources/js/lib/appearance.ts` (sincronização reativa via `useSyncExternalStore`, `localStorage` e cookie)
-    - `resources/js/components/brand-logo.tsx` e `resources/js/components/glass-ui.tsx`
+    - `resources/js/components/brand-logo.tsx` e `resources/js/components/glass-ui.tsx` (`GlassPanel`, `GlassBadge`, `GlassButton`, `GlassField`, `GlassInput`, `GlassSelect`, `GlassTextarea`, `GlassSwitch`, `GlassCheckbox`, `GlassModal`, `GlassDrawer`, `GlassTable`, `GlassPagination`, `GlassEmptyState`, `GlassFlashBanner`, `GlassStatCard` e `SegmentedControl`)
+    - `resources/js/lib/formatters.ts` (formatação padronizada em `pt-BR` para `DECIMAL(15,4)`, moeda `BRL` e datas)
     - `resources/js/layouts/app-layout.tsx`
-    - `resources/js/pages/welcome.tsx` e `resources/js/pages/settings/index.tsx`
+    - `resources/js/pages/welcome.tsx`, `resources/js/pages/auth/login.tsx`, `resources/js/pages/users/index.tsx` e `resources/js/pages/settings/index.tsx`
 
 ## Regras de Negócio Aplicadas
 

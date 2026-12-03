@@ -80,7 +80,7 @@ Construir todos os alicerces compartilhados exigidos pelas funcionalidades de ne
 
 ## 4. Checklist de Qualidade, Testes e Documentação
 
-- [ ] Testes unitários e de integração dos relacionamentos, casts e factories das 7 `Models` de estoque;
-- [ ] Testes Feature Pest cobrindo login, rate limit, bloqueio de usuário inativo, logout, atualização de perfil/senha e autorização por perfil em `/usuarios`;
-- [ ] Atualização de `.docs/regras-de-negocio.md` (regras de autenticação e perfis de acesso) e criação de `.docs/fluxos/autenticacao-e-controle-acesso.md`;
-- [ ] Aprovação integral em `./apprun check`.
+- [x] Testes unitários e de integração dos relacionamentos, casts e factories das 7 `Models` de estoque;
+- [x] Testes Feature Pest cobrindo login, rate limit, bloqueio de usuário inativo, logout, atualização de perfil/senha e autorização por perfil em `/usuarios`;
+- [x] Atualização de `.docs/regras-de-negocio.md` (regras de autenticação e perfis de acesso) e criação de `.docs/fluxos/autenticacao-e-controle-acesso.md`;
+- [x] Aprovação integral em `./apprun check`.

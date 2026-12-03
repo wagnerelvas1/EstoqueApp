@@ -42,16 +42,16 @@ flowchart TD
 
 ## 3. Índice e Controle de Etapas
 
-| Etapa        | Complexidade         | Documento Detalhado                                                                            | Escopo Resumido                                                                                           | Status   |
-| :----------- | :------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :------- |
-| **Etapa 01** | Básica / Fundacional | [etapa-01-fundacao-autenticacao-e-kit-ui.md](./etapa-01-fundacao-autenticacao-e-kit-ui.md)     | Login/Logout, perfis de acesso (`users`), 7 `Models`/`Enums`/`Factories` e Kit UI Liquid Glass expandido. | Pendente |
-| **Etapa 02** | Básica               | [etapa-02-cadastros-auxiliares.md](./etapa-02-cadastros-auxiliares.md)                         | CRUDs completos de Unidades de Medida, Categorias Hierárquicas e Locais de Estoque.                       | Pendente |
-| **Etapa 03** | Básica-Intermediária | [etapa-03-fornecedores-e-catalogo-produtos.md](./etapa-03-fornecedores-e-catalogo-produtos.md) | Gestão de Fornecedores (`SoftDeletes`), Catálogo de Produtos (`atributos` JSON) e Ficha 360º.             | Pendente |
-| **Etapa 04** | Intermediária        | [etapa-04-saldos-enderecamento-e-limites.md](./etapa-04-saldos-enderecamento-e-limites.md)     | Visão matricial de Saldos (`disponível` vs. `reservado`), `localizacao_interna` e semáforo de limites.    | Pendente |
-| **Etapa 05** | Intermediária-Alta   | [etapa-05-motor-movimentacoes-e-kardex.md](./etapa-05-motor-movimentacoes-e-kardex.md)         | `MovimentacaoEstoqueService` (`lockForUpdate`), Custo Médio Móvel, Entradas/Saídas e Kardex.              | Pendente |
-| **Etapa 06** | Avançada             | [etapa-06-lotes-transferencias-e-estornos.md](./etapa-06-lotes-transferencias-e-estornos.md)   | Romaneios multi-itens (`codigo_operacao`), Transferências entre Locais e Estorno Auditável.               | Pendente |
-| **Etapa 07** | Complexa             | [etapa-07-reservas-seriais-e-inventario.md](./etapa-07-reservas-seriais-e-inventario.md)       | Ciclo de Reservas (OS/Pedidos), Rastreabilidade por Número de Série e Inventário Físico (Contagem Cega).  | Pendente |
-| **Etapa 08** | Complexa / Analítica | [etapa-08-dashboard-relatorios-e-csv.md](./etapa-08-dashboard-relatorios-e-csv.md)             | Dashboard Real-Time (`Inertia::defer`), Valorização, Curva ABC, Sugestão de Compras, CSV e Busca Global.  | Pendente |
+| Etapa        | Complexidade         | Documento Detalhado                                                                            | Escopo Resumido                                                                                           | Status    |
+| :----------- | :------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :-------- |
+| **Etapa 01** | Básica / Fundacional | [etapa-01-fundacao-autenticacao-e-kit-ui.md](./etapa-01-fundacao-autenticacao-e-kit-ui.md)     | Login/Logout, perfis de acesso (`users`), 7 `Models`/`Enums`/`Factories` e Kit UI Liquid Glass expandido. | Concluída |
+| **Etapa 02** | Básica               | [etapa-02-cadastros-auxiliares.md](./etapa-02-cadastros-auxiliares.md)                         | CRUDs completos de Unidades de Medida, Categorias Hierárquicas e Locais de Estoque.                       | Pendente  |
+| **Etapa 03** | Básica-Intermediária | [etapa-03-fornecedores-e-catalogo-produtos.md](./etapa-03-fornecedores-e-catalogo-produtos.md) | Gestão de Fornecedores (`SoftDeletes`), Catálogo de Produtos (`atributos` JSON) e Ficha 360º.             | Pendente  |
+| **Etapa 04** | Intermediária        | [etapa-04-saldos-enderecamento-e-limites.md](./etapa-04-saldos-enderecamento-e-limites.md)     | Visão matricial de Saldos (`disponível` vs. `reservado`), `localizacao_interna` e semáforo de limites.    | Pendente  |
+| **Etapa 05** | Intermediária-Alta   | [etapa-05-motor-movimentacoes-e-kardex.md](./etapa-05-motor-movimentacoes-e-kardex.md)         | `MovimentacaoEstoqueService` (`lockForUpdate`), Custo Médio Móvel, Entradas/Saídas e Kardex.              | Pendente  |
+| **Etapa 06** | Avançada             | [etapa-06-lotes-transferencias-e-estornos.md](./etapa-06-lotes-transferencias-e-estornos.md)   | Romaneios multi-itens (`codigo_operacao`), Transferências entre Locais e Estorno Auditável.               | Pendente  |
+| **Etapa 07** | Complexa             | [etapa-07-reservas-seriais-e-inventario.md](./etapa-07-reservas-seriais-e-inventario.md)       | Ciclo de Reservas (OS/Pedidos), Rastreabilidade por Número de Série e Inventário Físico (Contagem Cega).  | Pendente  |
+| **Etapa 08** | Complexa / Analítica | [etapa-08-dashboard-relatorios-e-csv.md](./etapa-08-dashboard-relatorios-e-csv.md)             | Dashboard Real-Time (`Inertia::defer`), Valorização, Curva ABC, Sugestão de Compras, CSV e Busca Global.  | Pendente  |
 
 ---
 

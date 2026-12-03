@@ -1,56 +1,102 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
-import { GlassBadge } from '@/components/glass-ui';
+import type { BadgeTone } from '@/components/glass-ui';
+import { GlassBadge, GlassFlashBanner } from '@/components/glass-ui';
 import {
     ArrowsRightLeftIcon,
     BuildingStoreIcon,
     CubeIcon,
     LayersIcon,
+    LogInIcon,
+    LogOutIcon,
     MapPinIcon,
     MenuIcon,
     MoonIcon,
     SlidersIcon,
     SunIcon,
+    TagIcon,
+    UsersIcon,
     XIcon,
 } from '@/components/icons';
 import { useAppearance } from '@/lib/appearance';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
+import { home, login, logout } from '@/routes';
 import { edit as settingsEdit } from '@/routes/settings';
+import { index as usersIndex } from '@/routes/users';
+
+export type AppNavKey =
+    | 'overview'
+    | 'users'
+    | 'settings'
+    | 'units'
+    | 'categories'
+    | 'locations'
+    | 'suppliers'
+    | 'products'
+    | 'balances'
+    | 'movements'
+    | 'transfers'
+    | 'reservations'
+    | 'serials'
+    | 'inventories'
+    | 'reports';
 
 type AppLayoutProps = {
     title: string;
     subtitle?: string;
-    activeNav: 'overview' | 'settings';
+    activeNav: AppNavKey;
     headerAction?: ReactNode;
     children: ReactNode;
 };
 
-type PlannedModuleItem = {
+type StockModuleNavItem = {
+    key: AppNavKey;
     label: string;
     icon: ReactNode;
+    href?: string;
 };
 
-const plannedModules: ReadonlyArray<PlannedModuleItem> = [
+const stockModuleItems: ReadonlyArray<StockModuleNavItem> = [
     {
+        key: 'products',
         label: 'Catálogo de Produtos',
         icon: <CubeIcon className="h-4 w-4" />,
     },
     {
+        key: 'categories',
+        label: 'Categorias & Unidades',
+        icon: <TagIcon className="h-4 w-4" />,
+    },
+    {
+        key: 'balances',
         label: 'Saldos & Locais',
         icon: <MapPinIcon className="h-4 w-4" />,
     },
     {
+        key: 'movements',
         label: 'Movimentações',
         icon: <ArrowsRightLeftIcon className="h-4 w-4" />,
     },
     {
+        key: 'suppliers',
         label: 'Fornecedores',
         icon: <BuildingStoreIcon className="h-4 w-4" />,
     },
 ];
+
+function resolveRoleTone(perfil?: string): BadgeTone {
+    if (perfil === 'admin') {
+        return 'accent';
+    }
+
+    if (perfil === 'gestor') {
+        return 'success';
+    }
+
+    return 'neutral';
+}
 
 export function AppLayout({
     title,
@@ -63,9 +109,19 @@ export function AppLayout({
     const { isDark } = useAppearance();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+    const canManageUsers = Boolean(auth.can?.manageUsers);
+
+    const navItemClass = (isActive: boolean) =>
+        cn(
+            'flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
+            isActive
+                ? 'bg-sky-500/12 text-sky-700 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65)] ring-1 ring-sky-500/20 dark:bg-sky-400/14 dark:text-sky-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:ring-sky-400/25'
+                : 'text-slate-600 hover:bg-slate-900/4 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/6 dark:hover:text-white',
+        );
+
     const navigationContent = (
         <div className="flex h-full flex-col justify-between gap-6">
-            <div className="space-y-6">
+            <div className="space-y-6 overflow-y-auto pr-0.5">
                 <div className="flex items-center justify-between px-1">
                     <Link
                         href={home.url()}
@@ -97,12 +153,7 @@ export function AppLayout({
                         href={home.url()}
                         prefetch
                         onClick={() => setMobileMenuOpen(false)}
-                        className={cn(
-                            'flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
-                            activeNav === 'overview'
-                                ? 'bg-sky-500/12 text-sky-700 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65)] ring-1 ring-sky-500/20 dark:bg-sky-400/14 dark:text-sky-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:ring-sky-400/25'
-                                : 'text-slate-600 hover:bg-slate-900/4 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/6 dark:hover:text-white',
-                        )}
+                        className={navItemClass(activeNav === 'overview')}
                     >
                         <span className="flex items-center gap-3">
                             <LayersIcon className="h-4 w-4" />
@@ -110,16 +161,26 @@ export function AppLayout({
                         </span>
                     </Link>
 
+                    {canManageUsers && (
+                        <Link
+                            href={usersIndex.url()}
+                            prefetch
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={navItemClass(activeNav === 'users')}
+                        >
+                            <span className="flex items-center gap-3">
+                                <UsersIcon className="h-4 w-4" />
+                                <span>Usuários & Perfis</span>
+                            </span>
+                            <GlassBadge tone="accent">Admin</GlassBadge>
+                        </Link>
+                    )}
+
                     <Link
                         href={settingsEdit.url()}
                         prefetch
                         onClick={() => setMobileMenuOpen(false)}
-                        className={cn(
-                            'flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
-                            activeNav === 'settings'
-                                ? 'bg-sky-500/12 text-sky-700 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65)] ring-1 ring-sky-500/20 dark:bg-sky-400/14 dark:text-sky-300 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:ring-sky-400/25'
-                                : 'text-slate-600 hover:bg-slate-900/4 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/6 dark:hover:text-white',
-                        )}
+                        className={navItemClass(activeNav === 'settings')}
                     >
                         <span className="flex items-center gap-3">
                             <SlidersIcon className="h-4 w-4" />
@@ -136,37 +197,101 @@ export function AppLayout({
                         Módulos de Estoque
                     </p>
 
-                    {plannedModules.map((module) => (
-                        <div
-                            key={module.label}
-                            className="flex items-center justify-between rounded-2xl px-3.5 py-2 text-sm text-slate-400 dark:text-slate-500"
-                        >
-                            <span className="flex items-center gap-3">
-                                {module.icon}
-                                <span>{module.label}</span>
-                            </span>
-                            <span className="rounded-full bg-slate-900/4 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-white/6 dark:text-slate-400">
-                                Em breve
-                            </span>
-                        </div>
-                    ))}
+                    {stockModuleItems.map((module) =>
+                        module.href ? (
+                            <Link
+                                key={module.key}
+                                href={module.href}
+                                prefetch
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={navItemClass(
+                                    activeNav === module.key,
+                                )}
+                            >
+                                <span className="flex items-center gap-3">
+                                    {module.icon}
+                                    <span>{module.label}</span>
+                                </span>
+                            </Link>
+                        ) : (
+                            <div
+                                key={module.key}
+                                className="flex items-center justify-between rounded-2xl px-3.5 py-2 text-sm text-slate-400 dark:text-slate-500"
+                            >
+                                <span className="flex items-center gap-3">
+                                    {module.icon}
+                                    <span>{module.label}</span>
+                                </span>
+                                <span className="rounded-full bg-slate-900/4 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-white/6 dark:text-slate-400">
+                                    Em breve
+                                </span>
+                            </div>
+                        ),
+                    )}
                 </div>
             </div>
 
-            <div className="glass-subtle rounded-2xl p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            {auth.user ? auth.user.name : 'Ambiente EstoqueApp'}
-                        </p>
-                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                            {auth.user
-                                ? auth.user.email
-                                : 'Design Liquid Glass ativo'}
-                        </p>
+            <div className="glass-subtle space-y-3 rounded-2xl p-3.5">
+                {auth.user ? (
+                    <>
+                        <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                    {auth.user.name}
+                                </p>
+                                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                    {auth.user.email}
+                                </p>
+                            </div>
+                            <GlassBadge
+                                tone={resolveRoleTone(auth.user.perfil)}
+                                dot
+                            >
+                                {auth.user.perfil_label ?? auth.user.perfil}
+                            </GlassBadge>
+                        </div>
+
+                        <Form {...logout.form()}>
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-900/6 bg-white/55 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-rose-500/10 hover:text-rose-700 disabled:opacity-50 dark:border-white/8 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-rose-400/15 dark:hover:text-rose-300"
+                                >
+                                    <LogOutIcon className="h-3.5 w-3.5" />
+                                    <span>
+                                        {processing
+                                            ? 'Encerrando...'
+                                            : 'Encerrar Sessão'}
+                                    </span>
+                                </button>
+                            )}
+                        </Form>
+                    </>
+                ) : (
+                    <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                    Ambiente EstoqueApp
+                                </p>
+                                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                    Acesso como visitante
+                                </p>
+                            </div>
+                            <GlassBadge tone="accent">v1.0</GlassBadge>
+                        </div>
+
+                        <Link
+                            href={login.url()}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500/12 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-500/20 transition-colors hover:bg-sky-500/18 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25 dark:hover:bg-sky-400/22"
+                        >
+                            <LogInIcon className="h-3.5 w-3.5" />
+                            <span>Entrar na Conta</span>
+                        </Link>
                     </div>
-                    <GlassBadge tone="accent">v1.0</GlassBadge>
-                </div>
+                )}
             </div>
         </div>
     );
@@ -224,7 +349,7 @@ export function AppLayout({
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5">
                             {headerAction}
 
                             <Link
@@ -252,7 +377,10 @@ export function AppLayout({
                         </div>
                     </header>
 
-                    <main className="flex-1 space-y-6 pb-8">{children}</main>
+                    <main className="flex-1 space-y-6 pb-8">
+                        <GlassFlashBanner />
+                        {children}
+                    </main>
                 </div>
             </div>
         </div>

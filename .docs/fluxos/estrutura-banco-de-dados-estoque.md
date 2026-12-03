@@ -61,3 +61,5 @@ erDiagram
 ## Testes Automatizados Relacionados
 
 - `tests/Feature/StockMigrationsTest.php`
+- `tests/Feature/StockModelsAndSeederTest.php`
+- `tests/Unit/DomainEnumsTest.php`
