@@ -1,16 +1,32 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
 import {
     GlassBadge,
     GlassButton,
+    GlassField,
+    GlassInput,
     GlassPanel,
     SegmentedControl,
 } from '@/components/glass-ui';
 import type { SegmentedOption } from '@/components/glass-ui';
-import { CheckIcon, MoonIcon, SparklesIcon, SunIcon } from '@/components/icons';
+import {
+    CheckIcon,
+    LockIcon,
+    LogInIcon,
+    MailIcon,
+    MoonIcon,
+    SparklesIcon,
+    SunIcon,
+    UserCircleIcon,
+} from '@/components/icons';
 import { AppLayout } from '@/layouts/app-layout';
 import { useAppearance } from '@/lib/appearance';
 import { cn } from '@/lib/utils';
+import { login } from '@/routes';
+import { update as updatePassword } from '@/routes/settings/password';
+import { update as updateProfile } from '@/routes/settings/profile';
+import type { User } from '@/types/auth';
 import type { ThemeMode } from '@/types/theme';
 
 type SettingsPageProps = {
@@ -243,8 +259,224 @@ function ThemePreviewCard({
     );
 }
 
+function ProfileAndSecuritySection({ user }: { user: User }) {
+    const profileForm = useForm({
+        name: user.name,
+        email: user.email,
+    });
+
+    const passwordForm = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    function submitProfile(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        profileForm.patch(updateProfile.url(), {
+            preserveScroll: true,
+        });
+    }
+
+    function submitPassword(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        passwordForm.patch(updatePassword.url(), {
+            preserveScroll: true,
+            onSuccess: () => passwordForm.reset(),
+            onError: () =>
+                passwordForm.reset('password', 'password_confirmation'),
+        });
+    }
+
+    return (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <GlassPanel padding="lg" className="space-y-5">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                            <UserCircleIcon className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+                            <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg dark:text-slate-50">
+                                Meu Perfil
+                            </h2>
+                        </div>
+                        <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                            Atualize seu nome de identificação e endereço de
+                            e-mail usados na auditoria de movimentações.
+                        </p>
+                    </div>
+
+                    <GlassBadge tone="accent" dot>
+                        {user.perfil_label ?? user.perfil}
+                    </GlassBadge>
+                </div>
+
+                <form onSubmit={submitProfile} className="space-y-4">
+                    <GlassField
+                        id="profile-name"
+                        label="Nome completo"
+                        error={profileForm.errors.name}
+                        required
+                    >
+                        <GlassInput
+                            id="profile-name"
+                            type="text"
+                            name="name"
+                            required
+                            value={profileForm.data.name}
+                            hasError={Boolean(profileForm.errors.name)}
+                            onChange={(event) =>
+                                profileForm.setData('name', event.target.value)
+                            }
+                            icon={<UserCircleIcon className="h-4 w-4" />}
+                        />
+                    </GlassField>
+
+                    <GlassField
+                        id="profile-email"
+                        label="E-mail de acesso"
+                        error={profileForm.errors.email}
+                        required
+                    >
+                        <GlassInput
+                            id="profile-email"
+                            type="email"
+                            name="email"
+                            required
+                            value={profileForm.data.email}
+                            hasError={Boolean(profileForm.errors.email)}
+                            onChange={(event) =>
+                                profileForm.setData('email', event.target.value)
+                            }
+                            icon={<MailIcon className="h-4 w-4" />}
+                        />
+                    </GlassField>
+
+                    <div className="flex items-center justify-end pt-1">
+                        <GlassButton
+                            type="submit"
+                            variant="primary"
+                            disabled={profileForm.processing}
+                        >
+                            <span>
+                                {profileForm.processing
+                                    ? 'Salvando...'
+                                    : 'Salvar Perfil'}
+                            </span>
+                        </GlassButton>
+                    </div>
+                </form>
+            </GlassPanel>
+
+            <GlassPanel padding="lg" className="space-y-5">
+                <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                        <LockIcon className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+                        <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg dark:text-slate-50">
+                            Segurança e Senha
+                        </h2>
+                    </div>
+                    <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                        Utilize uma senha forte com no mínimo 8 caracteres para
+                        proteger suas credenciais operacionais.
+                    </p>
+                </div>
+
+                <form onSubmit={submitPassword} className="space-y-4">
+                    <GlassField
+                        id="current-password"
+                        label="Senha atual"
+                        error={passwordForm.errors.current_password}
+                        required
+                    >
+                        <GlassInput
+                            id="current-password"
+                            type="password"
+                            name="current_password"
+                            autoComplete="current-password"
+                            required
+                            value={passwordForm.data.current_password}
+                            hasError={Boolean(
+                                passwordForm.errors.current_password,
+                            )}
+                            onChange={(event) =>
+                                passwordForm.setData(
+                                    'current_password',
+                                    event.target.value,
+                                )
+                            }
+                            icon={<LockIcon className="h-4 w-4" />}
+                        />
+                    </GlassField>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <GlassField
+                            id="new-password"
+                            label="Nova senha"
+                            error={passwordForm.errors.password}
+                            required
+                        >
+                            <GlassInput
+                                id="new-password"
+                                type="password"
+                                name="password"
+                                autoComplete="new-password"
+                                required
+                                value={passwordForm.data.password}
+                                hasError={Boolean(passwordForm.errors.password)}
+                                onChange={(event) =>
+                                    passwordForm.setData(
+                                        'password',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </GlassField>
+
+                        <GlassField
+                            id="confirm-password"
+                            label="Confirmar nova senha"
+                            required
+                        >
+                            <GlassInput
+                                id="confirm-password"
+                                type="password"
+                                name="password_confirmation"
+                                autoComplete="new-password"
+                                required
+                                value={passwordForm.data.password_confirmation}
+                                onChange={(event) =>
+                                    passwordForm.setData(
+                                        'password_confirmation',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </GlassField>
+                    </div>
+
+                    <div className="flex items-center justify-end pt-1">
+                        <GlassButton
+                            type="submit"
+                            variant="primary"
+                            disabled={passwordForm.processing}
+                        >
+                            <span>
+                                {passwordForm.processing
+                                    ? 'Atualizando...'
+                                    : 'Atualizar Senha'}
+                            </span>
+                        </GlassButton>
+                    </div>
+                </form>
+            </GlassPanel>
+        </div>
+    );
+}
+
 export default function SettingsIndex({ currentTheme }: SettingsPageProps) {
-    const { errors } = usePage<{
+    const { auth, errors } = usePage<{
         errors: { theme?: string };
     }>().props;
     const { theme, isSaving, lastSavedTheme, updateTheme } = useAppearance();
@@ -257,8 +489,36 @@ export default function SettingsIndex({ currentTheme }: SettingsPageProps) {
             <AppLayout
                 activeNav="settings"
                 title="Configurações"
-                subtitle="Gerencie o tema visual e consulte os padrões Liquid Glass do EstoqueApp."
+                subtitle="Gerencie seu perfil, senha de acesso e aparência Liquid Glass do EstoqueApp."
             >
+                {/* Profile & Password Section */}
+                {auth.user ? (
+                    <ProfileAndSecuritySection user={auth.user} />
+                ) : (
+                    <GlassPanel
+                        padding="md"
+                        className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+                    >
+                        <div className="space-y-1">
+                            <h2 className="text-sm font-semibold text-slate-900 sm:text-base dark:text-slate-100">
+                                Meu Perfil e Senha
+                            </h2>
+                            <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                                Autentique-se com sua conta de operador para
+                                atualizar dados pessoais e credenciais de
+                                segurança.
+                            </p>
+                        </div>
+
+                        <Link href={login.url()} className="shrink-0">
+                            <GlassButton variant="secondary" size="md">
+                                <LogInIcon className="h-4 w-4" />
+                                <span>Entrar na Conta</span>
+                            </GlassButton>
+                        </Link>
+                    </GlassPanel>
+                )}
+
                 {/* Appearance Selector Section */}
                 <GlassPanel padding="lg" className="space-y-6">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

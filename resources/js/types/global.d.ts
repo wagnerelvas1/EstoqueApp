@@ -1,4 +1,4 @@
-import type { Auth } from '@/types/auth';
+import type { Auth, FlashMessages } from '@/types/auth';
 import type { ThemeMode } from '@/types/theme';
 
 declare module 'react' {
@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             appearance: ThemeMode;
             auth: Auth;
+            flash: FlashMessages;
             [key: string]: unknown;
         };
     }
