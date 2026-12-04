@@ -62,7 +62,7 @@ Disponibilizar a gestão completa de **Fornecedores** e o **Catálogo de Produto
 
 ## 4. Checklist de Qualidade, Testes e Documentação
 
-- [ ] Testes Pest para Fornecedores (CRUD, unicidade de documento, filtros, `SoftDeletes` e restauração);
-- [ ] Testes Pest para Produtos (CRUD completo, `preco_venda` nulo, validação de `estoque_maximo >= estoque_minimo`, regra `exige_numero_serie` x unidade inteira, persistência/validação do JSON `atributos`, zero N+1 e `SoftDeletes`);
-- [ ] Atualização de `.docs/regras-de-negocio.md` e criação de `.docs/fluxos/fornecedores.md` e `.docs/fluxos/catalogo-produtos.md`;
-- [ ] Aprovação integral em `./apprun check`.
+- [x] Testes Pest para Fornecedores (CRUD, unicidade de documento, filtros, `SoftDeletes` e restauração);
+- [x] Testes Pest para Produtos (CRUD completo, `preco_venda` nulo, validação de `estoque_maximo >= estoque_minimo`, regra `exige_numero_serie` x unidade inteira, persistência/validação do JSON `atributos`, zero N+1 e `SoftDeletes`);
+- [x] Atualização de `.docs/regras-de-negocio.md` e criação de `.docs/fluxos/fornecedores.md` e `.docs/fluxos/catalogo-produtos.md`;
+- [x] Aprovação integral em `./apprun check`.
