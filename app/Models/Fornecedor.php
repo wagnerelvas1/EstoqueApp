@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
+ * @property-read int|null $produtos_padrao_count
+ * @property-read int|null $movimentacoes_count
  * @property-read Collection<int, Produto> $produtosPadrao
  * @property-read Collection<int, MovimentacaoEstoque> $movimentacoes
  */

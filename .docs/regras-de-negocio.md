@@ -47,14 +47,14 @@ O sistema deve permanecer **genérico, configurável e desacoplado de nichos esp
 - **Módulo:** Catálogo / Saldos / Movimentações de Estoque
 - **Descrição:** Entidades estruturais e de auditoria (`unidades_medida`, `produtos`, `locais_estoque`, `users` responsáveis e `movimentacoes_estoque` de origem em estornos ou transferências) bloqueiam exclusão física (`RESTRICT`) sempre que possuírem vínculos ativos ou históricos.
 - **Exceções / Condições:** Classificações opcionais (`categorias` e `fornecedores`) aplicam desassociação segura (`SET NULL`) em caso de exclusão física, preservando produtos e movimentações existentes; `produtos` e `fornecedores` contam ainda com exclusão lógica (`deleted_at`) e flag `ativo`.
-- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md), [unidades-medida.md](./fluxos/unidades-medida.md), [categorias.md](./fluxos/categorias.md), [locais-estoque.md](./fluxos/locais-estoque.md)
+- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md), [unidades-medida.md](./fluxos/unidades-medida.md), [categorias.md](./fluxos/categorias.md), [locais-estoque.md](./fluxos/locais-estoque.md), [fornecedores.md](./fluxos/fornecedores.md), [catalogo-produtos.md](./fluxos/catalogo-produtos.md)
 
 ### RN-008 — Precisão Decimal e Fracionamento por Unidade de Medida
 
 - **Módulo:** Unidades de Medida / Produtos / Movimentações
 - **Descrição:** Quantidades de saldo, reservas, limites de estoque e custos unitários utilizam precisão `DECIMAL(15,4)`, enquanto `unidades_medida` define se o item aceita frações (`permite_fracionamento` e `casas_decimais`).
 - **Exceções / Condições:** O campo `preco_venda` em `produtos` é opcional (`NULL`) para contemplar insumos internos, materiais de consumo ou componentes exclusivos de garantia que não possuem venda avulsa.
-- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md), [unidades-medida.md](./fluxos/unidades-medida.md)
+- **Fluxos Relacionados:** [estrutura-banco-de-dados-estoque.md](./fluxos/estrutura-banco-de-dados-estoque.md), [unidades-medida.md](./fluxos/unidades-medida.md), [catalogo-produtos.md](./fluxos/catalogo-produtos.md)
 
 ### RN-009 — Identidade Visual EstoqueApp (Liquid Glass) e Preferência de Tema
 
@@ -97,6 +97,27 @@ O sistema deve permanecer **genérico, configurável e desacoplado de nichos esp
 - **Descrição:** O sistema mantém no máximo um local com `padrao = true` em `locais_estoque`: o primeiro local ativo cadastrado assume `padrao = true` automaticamente, e a promoção de outro local ativo a `padrao = true` desmarca o anterior dentro da mesma `DB::transaction` com bloqueio pessimista (`lockForUpdate()`).
 - **Exceções / Condições:** Locais inativos não podem ser definidos como padrão, e o local padrão vigente não pode ser desmarcado diretamente, inativado nem excluído (enquanto houver outros locais ativos) sem antes promover outro local ativo como substituto.
 - **Fluxos Relacionados:** [locais-estoque.md](./fluxos/locais-estoque.md)
+
+### RN-015 — Higienização Flexível de Documento e Arquivamento Lógico de Fornecedores
+
+- **Módulo:** Fornecedores
+- **Descrição:** O campo `fornecedores.documento` é opcional para permitir pessoas jurídicas, pessoas físicas ou fornecedores internacionais sem CNPJ/CPF; quando informado, é higienizado em caracteres alfanuméricos maiúsculos sem pontuação ou espaços e validado como único em toda a tabela (incluindo registros arquivados).
+- **Exceções / Condições:** O arquivamento (`SoftDeletes`) remove o fornecedor das seleções ativas de novos cadastros sem desfazer os vínculos históricos em `produtos.fornecedor_padrao_id` e `movimentacoes_estoque.fornecedor_id`, permitindo restauração futura por `Admin` ou `Gestor`.
+- **Fluxos Relacionados:** [fornecedores.md](./fluxos/fornecedores.md)
+
+### RN-016 — Governança de Produtos Serializados, Limites Decimais e Atributos Dinâmicos JSON
+
+- **Módulo:** Catálogo de Produtos
+- **Descrição:** No cadastro e edição de produtos (`ProdutoService`), itens com `exige_numero_serie = true` exigem obrigatoriamente `controla_estoque = true` e unidade de medida inteira (`permite_fracionamento = false`); os limites `estoque_minimo` e `estoque_maximo` devem respeitar as `casas_decimais` da unidade selecionada e a relação `estoque_maximo >= estoque_minimo` quando o teto for informado; especificações customizadas são persistidas em `produtos.atributos` como JSON chave-valor escalar sem chaves duplicadas.
+- **Exceções / Condições:** O filtro de catálogo por `categoria_id` abrange automaticamente todas as subcategorias descendentes da árvore, e `slug` é gerado automaticamente com sufixo incremental caso não informado manualmente.
+- **Fluxos Relacionados:** [catalogo-produtos.md](./fluxos/catalogo-produtos.md)
+
+### RN-017 — Salvaguarda de Arquivamento de Produtos com Saldo ou Reserva Ativa
+
+- **Módulo:** Catálogo de Produtos / Saldos de Estoque
+- **Descrição:** É proibido arquivar logicamente (`SoftDeletes`) um produto enquanto existir saldo físico positivo (`quantidade > 0`) ou reserva ativa (`quantidade_reservada > 0`) em qualquer local de estoque, exigindo zerar ou transferir previamente as posições.
+- **Exceções / Condições:** Produtos sem saldo positivo nem reservas ativas podem ser arquivados e posteriormente restaurados por `Admin` ou `Gestor`, preservando integralmente seu histórico de movimentações e especificações técnicas.
+- **Fluxos Relacionados:** [catalogo-produtos.md](./fluxos/catalogo-produtos.md)
 
 ---
 

@@ -137,3 +137,47 @@ export function formatDateTimePtBr(
         minute: '2-digit',
     }).format(parsed);
 }
+
+/**
+ * Format sanitized CPF (11 digits), CNPJ (14 digits), or return international tax IDs untouched.
+ */
+export function formatDocument(value: string | null | undefined): string {
+    if (!value || value.trim() === '') {
+        return FALLBACK_PLACEHOLDER;
+    }
+
+    const cleaned = value.trim();
+
+    if (/^\d{11}$/.test(cleaned)) {
+        return cleaned.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    }
+
+    if (/^\d{14}$/.test(cleaned)) {
+        return cleaned.replace(
+            /(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,
+            '$1.$2.$3/$4-$5',
+        );
+    }
+
+    return cleaned;
+}
+
+/**
+ * Format percentage values in `pt-BR` with configurable fraction digits.
+ */
+export function formatPercentage(
+    value: number | string | null | undefined,
+    fractionDigits = 1,
+): string {
+    const numeric = parseNumeric(value);
+    if (numeric === null) {
+        return FALLBACK_PLACEHOLDER;
+    }
+
+    const formatted = new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+    }).format(numeric);
+
+    return `${formatted}%`;
+}
