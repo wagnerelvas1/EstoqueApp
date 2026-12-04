@@ -21,8 +21,19 @@ enum TipoProduto: string
         };
     }
 
+    public function badgeTone(): string
+    {
+        return match ($this) {
+            self::Produto => 'accent',
+            self::Peca => 'warning',
+            self::Insumo => 'neutral',
+            self::MateriaPrima => 'success',
+            self::Kit => 'accent',
+        };
+    }
+
     /**
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, badge_tone: string}>
      */
     public static function options(): array
     {
@@ -30,6 +41,7 @@ enum TipoProduto: string
             static fn (self $case): array => [
                 'value' => $case->value,
                 'label' => $case->label(),
+                'badge_tone' => $case->badgeTone(),
             ],
             self::cases(),
         );

@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\UnidadeMedida;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -103,5 +104,28 @@ class UnidadeMedidaRepository
     public function delete(UnidadeMedida $unidadeMedida): void
     {
         $unidadeMedida->delete();
+    }
+
+    public function findById(int $id): ?UnidadeMedida
+    {
+        return UnidadeMedida::query()->find($id);
+    }
+
+    /**
+     * @return Collection<int, UnidadeMedida>
+     */
+    public function listActiveForSelect(?int $includeId = null): Collection
+    {
+        return UnidadeMedida::query()
+            ->where(function (Builder $query) use ($includeId): void {
+                $query->where('ativo', true);
+
+                if ($includeId !== null) {
+                    $query->orWhere('id', $includeId);
+                }
+            })
+            ->orderBy('sigla')
+            ->orderBy('id')
+            ->get(['id', 'nome', 'sigla', 'permite_fracionamento', 'casas_decimais', 'ativo']);
     }
 }

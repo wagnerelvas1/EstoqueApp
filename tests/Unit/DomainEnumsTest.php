@@ -20,7 +20,9 @@ it('exposes labels and option lists for stock location and product types', funct
         ->and(TipoLocalEstoque::Assistencia->label())->toBe('Assistência Técnica')
         ->and(TipoLocalEstoque::options())->toHaveCount(6)
         ->and(TipoProduto::Produto->label())->toBe('Produto Comercial')
+        ->and(TipoProduto::Produto->badgeTone())->toBe('accent')
         ->and(TipoProduto::Peca->label())->toBe('Peça / Componente')
+        ->and(TipoProduto::Peca->badgeTone())->toBe('warning')
         ->and(TipoProduto::MateriaPrima->label())->toBe('Matéria-Prima')
         ->and(TipoProduto::options())->toHaveCount(5);
 });

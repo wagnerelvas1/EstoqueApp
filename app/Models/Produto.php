@@ -37,6 +37,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
+ * @property-read numeric-string|int|float|null $saldos_sum_quantidade
+ * @property-read numeric-string|int|float|null $saldos_sum_quantidade_reservada
+ * @property-read int|null $saldos_count
+ * @property-read int|null $movimentacoes_count
  * @property-read Categoria|null $categoria
  * @property-read UnidadeMedida $unidadeMedida
  * @property-read Fornecedor|null $fornecedorPadrao

@@ -3,7 +3,9 @@
 use App\Http\Controllers\AppearanceSettingsController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\FornecedorController;
 use App\Http\Controllers\LocalEstoqueController;
+use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\ProfileSettingsController;
 use App\Http\Controllers\UnidadeMedidaController;
 use App\Http\Controllers\UserController;
@@ -82,4 +84,59 @@ Route::middleware('auth')->group(function (): void {
 
     Route::delete('/locais-estoque/{localEstoque}', [LocalEstoqueController::class, 'destroy'])
         ->name('locais-estoque.destroy');
+
+    Route::get('/fornecedores', [FornecedorController::class, 'index'])
+        ->name('fornecedores.index');
+
+    Route::post('/fornecedores', [FornecedorController::class, 'store'])
+        ->name('fornecedores.store');
+
+    Route::get('/fornecedores/{fornecedor}', [FornecedorController::class, 'show'])
+        ->withTrashed()
+        ->whereNumber('fornecedor')
+        ->name('fornecedores.show');
+
+    Route::patch('/fornecedores/{fornecedor}', [FornecedorController::class, 'update'])
+        ->whereNumber('fornecedor')
+        ->name('fornecedores.update');
+
+    Route::delete('/fornecedores/{fornecedor}', [FornecedorController::class, 'destroy'])
+        ->whereNumber('fornecedor')
+        ->name('fornecedores.destroy');
+
+    Route::post('/fornecedores/{fornecedor}/restaurar', [FornecedorController::class, 'restore'])
+        ->withTrashed()
+        ->whereNumber('fornecedor')
+        ->name('fornecedores.restore');
+
+    Route::get('/produtos', [ProdutoController::class, 'index'])
+        ->name('produtos.index');
+
+    Route::get('/produtos/novo', [ProdutoController::class, 'create'])
+        ->name('produtos.create');
+
+    Route::post('/produtos', [ProdutoController::class, 'store'])
+        ->name('produtos.store');
+
+    Route::get('/produtos/{produto}', [ProdutoController::class, 'show'])
+        ->withTrashed()
+        ->whereNumber('produto')
+        ->name('produtos.show');
+
+    Route::get('/produtos/{produto}/editar', [ProdutoController::class, 'edit'])
+        ->whereNumber('produto')
+        ->name('produtos.edit');
+
+    Route::patch('/produtos/{produto}', [ProdutoController::class, 'update'])
+        ->whereNumber('produto')
+        ->name('produtos.update');
+
+    Route::delete('/produtos/{produto}', [ProdutoController::class, 'destroy'])
+        ->whereNumber('produto')
+        ->name('produtos.destroy');
+
+    Route::post('/produtos/{produto}/restaurar', [ProdutoController::class, 'restore'])
+        ->withTrashed()
+        ->whereNumber('produto')
+        ->name('produtos.restore');
 });

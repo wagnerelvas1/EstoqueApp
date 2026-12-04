@@ -25,7 +25,9 @@ import { useAppearance } from '@/lib/appearance';
 import { cn } from '@/lib/utils';
 import { home, login, logout } from '@/routes';
 import { index as categoriasIndex } from '@/routes/categorias';
+import { index as fornecedoresIndex } from '@/routes/fornecedores';
 import { index as locaisEstoqueIndex } from '@/routes/locais-estoque';
+import { index as produtosIndex } from '@/routes/produtos';
 import { edit as settingsEdit } from '@/routes/settings';
 import { index as unidadesMedidaIndex } from '@/routes/unidades-medida';
 import { index as usersIndex } from '@/routes/users';
@@ -85,11 +87,13 @@ const stockModuleItems: ReadonlyArray<StockModuleNavItem> = [
         key: 'products',
         label: 'Catálogo de Produtos',
         icon: <CubeIcon className="h-4 w-4" />,
+        href: produtosIndex.url(),
     },
     {
         key: 'suppliers',
         label: 'Fornecedores',
         icon: <BuildingStoreIcon className="h-4 w-4" />,
+        href: fornecedoresIndex.url(),
     },
     {
         key: 'balances',

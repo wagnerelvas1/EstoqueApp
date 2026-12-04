@@ -3,11 +3,15 @@
 namespace App\Providers;
 
 use App\Models\Categoria;
+use App\Models\Fornecedor;
 use App\Models\LocalEstoque;
+use App\Models\Produto;
 use App\Models\UnidadeMedida;
 use App\Models\User;
 use App\Policies\CategoriaPolicy;
+use App\Policies\FornecedorPolicy;
 use App\Policies\LocalEstoquePolicy;
+use App\Policies\ProdutoPolicy;
 use App\Policies\UnidadeMedidaPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
@@ -36,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(UnidadeMedida::class, UnidadeMedidaPolicy::class);
         Gate::policy(Categoria::class, CategoriaPolicy::class);
         Gate::policy(LocalEstoque::class, LocalEstoquePolicy::class);
+        Gate::policy(Fornecedor::class, FornecedorPolicy::class);
+        Gate::policy(Produto::class, ProdutoPolicy::class);
 
         $this->configureDefaults();
     }
